@@ -3,6 +3,8 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import config from "../config/config.js";
 import crypto from "crypto";
+import sessionModel from "../models/sessionModel.js";
+
 export async function registerAdmin(req,res){
     const {email,password} = req.body;
     const existingAdmin = await userModel.findOne({email, role: "admin"});
@@ -44,12 +46,12 @@ export async function login(req, res) {
     {
       id: admin._id,
     },
-    JWT_SECRET,
+    config.JWT_SECRET,
     { expiresIn: "7d" },
   );
   const refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
   const session = await sessionModel.create({
-    id: admin._id,
+    user: admin._id,
     refreshTokenHash,
     ip: req.ip,
     userAgent: req.headers["user-agent"],
@@ -59,10 +61,10 @@ export async function login(req, res) {
       id: admin._id,
       sessionId: session._id,
     },
-    JWT_SECRET,
+    config.JWT_SECRET,
     { expiresIn: "15m" },
   );
-  res.cookie("refreshToken", newRefreshToken, {
+  res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
     secure: true,
     sameSite: "strict",
@@ -72,7 +74,6 @@ export async function login(req, res) {
     message: "logged in successfully",
     admin: {
       email: admin.email,
-      password: admin.password,
       verified: admin.verified,
       role: admin.role
     },
@@ -85,14 +86,20 @@ export async function getme(req, res) {
   if (!token) {
     return res.status(401).json({ message: "token invalid" });
   }
-  const decoded = jwt.verify(token, config.JWT_SECRET);
-  console.log(decoded);
+  let decoded;
+  try {
+    decoded = jwt.verify(token, config.JWT_SECRET);
+  } catch (err) {
+    return res.status(401).json({ message: "token invalid or expired" });
+  }
   const admin = await userModel.findById(decoded.id);
+  if (!admin) {
+    return res.status(404).json({ message: "Admin not found" });
+  }
   res.status(200).json({
     message: "Admin fetched Successfully",
     admin: {
       email: admin.email,
-      password: admin.password,
       verified: admin.verified,
       role: admin.role
     },
@@ -176,8 +183,9 @@ export async function logout(req, res) {
     return res.status(400).json({ message: "No session found" });
   }
   session.revoked = true;
-  await clearCookie("refreshToken");
-  res.status(200).json("Loggedout successfully");
+  await session.save();
+  res.clearCookie("refreshToken");
+  res.status(200).json({ message: "Logged out successfully" });
 }
 
 export async function logoutAll(req, res) {
@@ -188,7 +196,7 @@ export async function logoutAll(req, res) {
   const decoded = jwt.verify(refreshToken, config.JWT_SECRET);
   await sessionModel.updateMany(
     {
-      admin: decoded._id,
+      user: decoded.id,
       revoked: false,
     },
     {

@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
 
 
-const sessionSchema = new mongoose.SchemaTypeOptions({
+const sessionSchema = new mongoose.Schema({
     user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "admins",
+        ref: "User",
         required: [true,"User is required"]
     },
     refreshTokenHash: {
@@ -15,9 +15,8 @@ const sessionSchema = new mongoose.SchemaTypeOptions({
         type: String,
         required: [true, "Ip Address is required"]
     },
-    userAgents: {
+    userAgent: {
         type: String,
-        required: [true, "User agent is required"]
     },
     revoked: {
         type: Boolean,
@@ -27,4 +26,4 @@ const sessionSchema = new mongoose.SchemaTypeOptions({
     timestamps: true
 })
 const sessionModel = mongoose.model("session", sessionSchema)
-export default sessionModelsrc/controllers/auth.controllers.js
+export default sessionModel;
