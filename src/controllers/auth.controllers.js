@@ -17,6 +17,15 @@ export async function registerAdmin(req,res){
         password: hashedPassword,
         role: "admin"
         });
+        const otp = generateOtp();
+  const html = getOtpHtml(otp);
+  const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+  await otpModel.create({
+    email,
+    user: admin._id,
+    otpHash,
+  });
+  await sendEmail(email, "OTP Verification", `Your OTP code is ${otp}`, html);
         return res.status(201).json({
         message: "Admin registered successfully",
         admin: {
@@ -206,5 +215,38 @@ export async function logoutAll(req, res) {
   res.clearCookie("refreshToken");
   res.status(200).json({
     message: "logged out from all devices",
+  });
+}
+
+export async function verifyEmail(req, res) {
+  const { otp, email } = req.body;
+
+  const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+
+  const otpDoc = await otpModel.findOne({
+    email,
+    otpHash,
+  });
+
+  if (!otpDoc) {
+    return res.status(400).json({
+      message: "Invalid OTP",
+    });
+  }
+
+  const user = await userModel.findByIdAndUpdate(otpDoc.user, {
+    verified: true,
+  });
+
+  await otpModel.deleteMany({
+    user: otpDoc.user,
+  });
+
+  return res.status(200).json({
+    message: "Email verified successfully",
+    user: {
+      email: user.email,
+      verified: user.verified,
+    },
   });
 }
