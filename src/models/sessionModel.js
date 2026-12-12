@@ -27,4 +27,4 @@ const sessionSchema = new mongoose.SchemaTypeOptions({
     timestamps: true
 })
 const sessionModel = mongoose.model("session", sessionSchema)
-export default sessionModel
+export default sessionModelsrc/controllers/auth.controllers.js

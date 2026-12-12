@@ -2,12 +2,12 @@ import mongoose from "mongoose";
 const userSchema = new mongoose.Schema({
     email: {
         type: String,
-        required: ['true', 'Email is required'],
-        unique: ['true', 'Email already exists'],
+        required: [true, 'Email is required'],
+        unique: true,
     },
-    Password: {
+    password: {
         type: String,
-        required: ['true', 'Password is required'],
+        required: [true, 'Password is required'],
     },
     verified: {
         type: Boolean,
