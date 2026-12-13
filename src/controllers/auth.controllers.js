@@ -4,6 +4,9 @@ import jwt from "jsonwebtoken";
 import config from "../config/config.js";
 import crypto from "crypto";
 import sessionModel from "../models/sessionModel.js";
+import { sendEmail } from "../services/email.js";
+import { generateOtp, getOtpHtml } from "../utilis/utilis.js";
+import otpModel from "../models/otpmodel.js";
 
 export async function registerAdmin(req,res){
     const {email,password} = req.body;
