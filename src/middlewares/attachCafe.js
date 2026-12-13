@@ -1,4 +1,4 @@
-import Cafe from "../models/cafeModel.js";
+import CafeModel from "./models/CafeModel.js";
 
 const attachCafe = async (req, res, next) => {
   try {
@@ -11,7 +11,7 @@ const attachCafe = async (req, res, next) => {
       });
     }
 
-    const cafe = await Cafe.findOne({ adminId: ownerId }).lean();
+    const cafe = await CafeModel.findOne({ adminId: ownerId }).lean();
 
     if (!cafe) {
       return res.status(404).json({
