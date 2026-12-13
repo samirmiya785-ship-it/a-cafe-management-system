@@ -50,6 +50,6 @@ const cafeSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const Cafe = mongoose.model("Cafe", cafeSchema);
+const CafeModel = mongoose.model("Cafe", cafeSchema);
 
-export default Cafe;
+export default CafeModel;
